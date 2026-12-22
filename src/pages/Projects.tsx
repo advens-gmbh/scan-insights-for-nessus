@@ -158,7 +158,7 @@ export default function Projects() {
                   <button
                     onClick={() => handleLoadProject(project.id)}
                     disabled={count === 0 || isLoading}
-                    className="btn-ghost h-8 px-3 border border-ink-200 dark:border-ink-600 text-small font-semibold text-accent-700 dark:text-accent-400 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-ghost h-8 px-3 min-w-[7.5rem] justify-center border border-ink-200 dark:border-ink-600 text-small font-semibold text-accent-700 dark:text-accent-400 disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Closes the open files and opens this project's files"
                   >
                     {isLoading ? "Opening…" : `Open ${count} ${count === 1 ? "file" : "files"}`}

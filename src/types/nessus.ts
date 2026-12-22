@@ -44,6 +44,7 @@ export interface ExportRequest {
   severities: number[];
   output_path: string;
   format: ExportFormat;
+  plugin_output: boolean;
 }// ExportRequest
 
 export type ExportFormat = "xlsx" | "csv" | "nessus";

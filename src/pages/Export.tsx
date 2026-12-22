@@ -39,7 +39,7 @@ function countsOf(file: ScanFile): Record<number, number> {
 export default function Export() {
   const files = useScanStore((s) => s.files);
   const notify = useNotificationStore((s) => s.add);
-  const { exportExcludedIds, setExportExcludedIds, exportSeverities: severities, setExportSeverities } = useUiStore();
+  const { exportExcludedIds, setExportExcludedIds, exportSeverities: severities, setExportSeverities, exportPluginOutput, setExportPluginOutput } = useUiStore();
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [result, setResult] = usePageState<ExportResult | null>("export:result", null);
 
@@ -79,7 +79,7 @@ export default function Export() {
 
     setExporting(format);
     try {
-      const req: ExportRequest = { file_ids: selected.map((f) => f.id), severities, output_path: outputPath, format };
+      const req: ExportRequest = { file_ids: selected.map((f) => f.id), severities, output_path: outputPath, format, plugin_output: exportPluginOutput };
       await invoke("export_data", { req });
       setResult({ ok: true, path: outputPath, format, findings, files: selected.length, at: new Date().toISOString() });
     } catch (e) {
@@ -119,7 +119,7 @@ export default function Export() {
                         onChange={() => toggleFile(f.id)}
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`Include ${f.filename}`}
-                        className="rounded accent-accent-600 align-middle"
+                        className="w-4 h-4 rounded accent-accent-600 align-middle"
                       />
                     </td>
                     <td className="pr-3 py-1.5 w-[32%] max-w-0 truncate font-medium text-ink-800 dark:text-ink-100" title={f.filename}>{f.filename.replace(/\.nessus$/i, "")}</td>
@@ -157,6 +157,20 @@ export default function Export() {
             Counted per file, the way the export writes them. A host in two files counts twice here, but once on the Dashboard.
           </p>
         )}
+        <label className="flex items-start gap-2 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={exportPluginOutput}
+            onChange={(e) => setExportPluginOutput(e.target.checked)}
+            className="mt-0.5 w-4 h-4 rounded accent-accent-600"
+          />
+          <span>
+            <span className="block text-body font-medium text-ink-800 dark:text-ink-100">Add plugin output to Excel and CSV exports</span>
+            <span className="block text-caption text-ink-500 dark:text-ink-400">
+              What Nessus found on each host (e.g. versions, banners, missing updates etc.). The <FileExt /> export always has it.
+            </span>
+          </span>
+        </label>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <ExportOption
             icon={<FileSpreadsheet size={16} />}

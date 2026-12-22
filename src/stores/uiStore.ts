@@ -77,6 +77,8 @@ interface UiStore {
   setExportExcludedIds: (ids: string[]) => void;
   exportSeverities: number[];
   setExportSeverities: (severities: number[]) => void;
+  exportPluginOutput: boolean;
+  setExportPluginOutput: (on: boolean) => void;
   setTrendChart: (chart: "lines" | "bars") => void;
   topologyMoved: Record<string, { x: number; y: number }>; // boxes dragged on the map
   moveTopologyNode: (id: string, by: { x: number; y: number }) => void;
@@ -128,6 +130,8 @@ export const useUiStore = create<UiStore>((set, get) => ({
   setExportExcludedIds: (ids) => set({ exportExcludedIds: ids }),
   exportSeverities: [4, 3, 2, 1, 0],
   setExportSeverities: (severities) => set({ exportSeverities: severities }),
+  exportPluginOutput: false,
+  setExportPluginOutput: (on) => set({ exportPluginOutput: on }),
   setTrendChart: (chart) => set({ trendChart: chart }),
   topologyMoved: {},
   moveTopologyNode: (id, by) => set((s) => ({ topologyMoved: { ...s.topologyMoved, [id]: by } })),

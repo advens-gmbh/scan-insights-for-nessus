@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::sync::Arc;
@@ -6,7 +7,7 @@ use serde::Serialize;
 
 use crate::models::{ExportFormat, ExportRequest, NessusFile, ReportHost, ReportItem};
 use crate::private_file;
-use rust_xlsxwriter::{Format, Workbook, XlsxError};
+use rust_xlsxwriter::{Format, FormatAlign, Workbook, XlsxError};
 
 // why an export failed
 #[derive(Debug, Serialize)]
@@ -108,6 +109,7 @@ const COLUMNS: [&str; 22] = [
     "Description",
     "Solution",
 ];
+const PLUGIN_OUTPUT: &str = "Plugin Output";
 
 // ── CSV ───────────────────────────────────────────────────────────────────────
 
@@ -117,7 +119,7 @@ fn write_csv(files: &[&NessusFile], req: &ExportRequest) -> Result<(), ExportErr
 }// write_csv
 
 fn write_csv_records<W: Write>(mut wtr: csv::Writer<W>, files: &[&NessusFile], req: &ExportRequest,) -> Result<(), ExportError> {
-    wtr.write_record(COLUMNS)?;
+    wtr.write_record(COLUMNS.iter().copied().chain(req.plugin_output.then_some(PLUGIN_OUTPUT)))?;
 
     for file in files {
         for host in &file.hosts {
@@ -149,7 +151,8 @@ fn write_csv_records<W: Write>(mut wtr: csv::Writer<W>, files: &[&NessusFile], r
                     &item.description,
                     &item.solution,
                 ];
-                wtr.write_record(cells.map(csv_safe))?;
+                let output = req.plugin_output.then(|| item.plugin_output.as_deref().unwrap_or(""));
+                wtr.write_record(cells.into_iter().chain(output).map(csv_safe))?;
             }
         }
     }
@@ -180,8 +183,11 @@ fn build_xlsx(files: &[&NessusFile], req: &ExportRequest) -> Result<Vec<u8>, Xls
     let sheet = book.add_worksheet();
     sheet.set_name("Findings")?;
     let bold = Format::new().set_bold();
+    let cell = if req.plugin_output { Format::new().set_align(FormatAlign::Top) } else { Format::new() };
+    let wrapped = Format::new().set_align(FormatAlign::Top).set_text_wrap();
 
-    for (col, name) in COLUMNS.iter().enumerate() {
+    let output_col = COLUMNS.len() as u16;
+    for (col, name) in COLUMNS.iter().chain(req.plugin_output.then_some(&PLUGIN_OUTPUT)).enumerate() {
         sheet.write_string_with_format(0, col as u16, *name, &bold)?;
     }
 
@@ -210,11 +216,14 @@ fn build_xlsx(files: &[&NessusFile], req: &ExportRequest) -> Result<Vec<u8>, Xls
                 ];
                 for (col, value) in texts {
                     if !value.is_empty() {
-                        sheet.write_string(row, col, excel_text(value))?;
+                        sheet.write_string_with_format(row, col, excel_text(value), &cell)?;
                     }
                 }
-                sheet.write_string(row, 20, excel_text(&item.description))?;
-                sheet.write_string(row, 21, excel_text(&item.solution))?;
+                sheet.write_string_with_format(row, 20, excel_text(&item.description), &cell)?;
+                sheet.write_string_with_format(row, 21, excel_text(&item.solution), &cell)?;
+                if let Some(output) = item.plugin_output.as_deref().filter(|o| req.plugin_output && !o.is_empty()) {
+                    sheet.write_string_with_format(row, output_col, excel_text(output), &wrapped)?;
+                }
 
                 let numbers: [(u16, Option<f64>); 7] = [
                     (3, Some(item.port as f64)),
@@ -227,7 +236,7 @@ fn build_xlsx(files: &[&NessusFile], req: &ExportRequest) -> Result<Vec<u8>, Xls
                 ];
                 for (col, value) in numbers {
                     if let Some(v) = value {
-                        sheet.write_number(row, col, v)?;
+                        sheet.write_number_with_format(row, col, v, &cell)?;
                     }
                 }
             }
@@ -235,7 +244,10 @@ fn build_xlsx(files: &[&NessusFile], req: &ExportRequest) -> Result<Vec<u8>, Xls
     }
 
     sheet.set_freeze_panes(1, 0)?;
-    sheet.autofilter(0, 0, row, COLUMNS.len() as u16 - 1)?;
+    sheet.autofilter(0, 0, row, if req.plugin_output { output_col } else { output_col - 1 })?;
+    if req.plugin_output {
+        sheet.set_column_width(output_col, 80)?;
+    }
     for (col, width) in [(0, 24), (1, 15), (2, 26), (3, 7), (4, 9), (5, 14), (6, 10), (7, 11), (8, 10), (9, 50), (10, 24), (11, 8), (12, 8), (13, 8), (14, 7), (15, 7), (16, 22), (17, 12), (18, 10), (19, 26), (20, 80), (21, 60)] {
         sheet.set_column_width(col, width)?;
     }
@@ -243,15 +255,17 @@ fn build_xlsx(files: &[&NessusFile], req: &ExportRequest) -> Result<Vec<u8>, Xls
     book.save_to_buffer()
 }// build_xlsx
 
-// An Excel cell holds at most 32767 characters
-fn excel_text(value: &str) -> &str {
+fn excel_text(value: &str) -> Cow<'_, str> {
     const MAX: usize = 32_767;
     if value.chars().count() <= MAX {
-        return value;
+        return Cow::Borrowed(value);
     }
-    let end = value.char_indices().nth(MAX).map(|(i, _)| i).unwrap_or(value.len());
-    &value[..end]
+    let keep = MAX - CUT_NOTE.chars().count();
+    let end = value.char_indices().nth(keep).map(|(i, _)| i).unwrap_or(value.len());
+    Cow::Owned(format!("{}{CUT_NOTE}", &value[..end]))
 }// excel_text
+
+const CUT_NOTE: &str = "\n\n[Cut off here. Excel allows at most 32,767 characters in a cell. The app and CSV export show all of it.]";
 
 fn round1(v: f32) -> f64 {
     (v as f64 * 10.0).round() / 10.0
@@ -657,6 +671,7 @@ mod tests {
             severities: severities.to_vec(),
             output_path: String::new(),
             format: ExportFormat::Nessus,
+            plugin_output: false,
         }
     }
 
@@ -794,7 +809,32 @@ line two &amp; more</description><solution>Upgrade</solution><risk_factor>Critic
     fn excel_text_stays_within_a_cell_and_on_a_char_boundary() {
         let long = "é".repeat(40_000);
         assert_eq!(excel_text(&long).chars().count(), 32_767);
+        assert!(excel_text(&long).ends_with(CUT_NOTE));
         assert_eq!(excel_text("short"), "short");
+    }
+
+    #[test]
+    fn plugin_output_is_a_last_column_only_when_asked_for() {
+        let f = parse_str(r#"<NessusClientData_v2><Report name="a"><ReportHost name="10.0.0.1"><ReportItem port="1" protocol="tcp" severity="4" pluginID="1" pluginName="p" pluginFamily="f"><solution>Upgrade</solution><plugin_output>Installed version : 2.4.49
+Fixed version     : 2.4.52</plugin_output></ReportItem><ReportItem port="2" protocol="tcp" severity="4" pluginID="2" pluginName="q" pluginFamily="f"><solution>Patch</solution></ReportItem></ReportHost></Report></NessusClientData_v2>"#).unwrap();
+        let mut req = request(&[4]);
+
+        let rows = |req: &ExportRequest| -> Vec<Vec<String>> {
+            let bytes = csv_bytes(&[&f], req);
+            csv::Reader::from_reader(&bytes[..]).records().map(|r| r.unwrap().iter().map(str::to_string).collect()).collect()
+        };
+        let without = rows(&req);
+        assert_eq!(without[0].len(), COLUMNS.len());
+        assert!(!String::from_utf8(csv_bytes(&[&f], &req)).unwrap().contains("Plugin Output"));
+
+        req.plugin_output = true;
+        let header = String::from_utf8(csv_bytes(&[&f], &req)).unwrap();
+        assert!(header.lines().next().unwrap().ends_with(",Plugin Output"));
+        let with = rows(&req);
+        assert_eq!(with[0].len(), COLUMNS.len() + 1);
+        assert_eq!(with[0].last().unwrap(), "Installed version : 2.4.49\nFixed version     : 2.4.52");
+        assert_eq!(with[1].last().unwrap(), "");
+        assert!(build_xlsx(&[&f], &req).unwrap().starts_with(b"PK"));
     }
 
     #[test]

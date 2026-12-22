@@ -173,6 +173,8 @@ pub struct ExportRequest {
     pub severities: Vec<u8>,
     pub output_path: String,
     pub format: ExportFormat,
+    #[serde(default)]
+    pub plugin_output: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
