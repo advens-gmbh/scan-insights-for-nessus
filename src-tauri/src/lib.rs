@@ -1,6 +1,7 @@
 mod api;
 mod commands;
 mod compare;
+mod explorer;
 mod export;
 mod intern;
 mod views;
@@ -16,9 +17,19 @@ mod window_icon;
 use state::AppState;
 
 pub fn run() {
-    tauri::Builder::default()
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let startup = explorer::StartupFiles(std::sync::Mutex::new(Some(explorer::files_in(&args, &cwd))));
+
+    let mut builder = tauri::Builder::default();
+    // a file double-clicked while the app runs goes to the open window, except from a window started as a new one
+    if !args.iter().any(|a| a == explorer::NEW_WINDOW) {
+        builder = builder.plugin(tauri_plugin_single_instance::init(explorer::second_start));
+    }
+    builder
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
+        .manage(startup)
         .setup(|_app| {
             #[cfg(windows)]
             window_icon::use_resource_icons(_app);
@@ -39,6 +50,8 @@ pub fn run() {
             commands::save_recent_files,
             commands::load_recent_files,
             commands::open_url,
+            explorer::startup_files,
+            explorer::open_in_new_window,
             queries::open_files,
             queries::file_host_list,
             queries::vuln_rows,

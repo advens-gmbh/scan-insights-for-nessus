@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
-import type { AppSettings } from "../types/nessus";
+import type { AppSettings, OpenMode } from "../types/nessus";
+
+const OPEN_MODES: OpenMode[] = ["ask", "add", "replace", "new_window"];
 
 // a panel that was open, so it can be gone back to
 export type PanelEntry =
@@ -99,6 +101,8 @@ interface UiStore {
   setCheckUpdates: (v: boolean) => void;
   updateNotified: string | null;
   setUpdateNotified: (version: string) => void;
+  openMode: OpenMode;
+  setOpenMode: (mode: OpenMode) => void;
   // Persistence
   loadSettings: () => Promise<void>;
   saveSettings: () => Promise<void>;
@@ -188,12 +192,18 @@ export const useUiStore = create<UiStore>((set, get) => ({
     set({ updateNotified: version });
     get().saveSettings();
   },
+  openMode: "ask",
+  setOpenMode: (mode) => {
+    set({ openMode: mode });
+    get().saveSettings();
+  },
 
   loadSettings: async () => {
     try {
       const s = await invoke<AppSettings>("load_settings");
       const theme = (s.theme === "light" ? "light" : "dark") as "light" | "dark";
-      set({ theme, sidebarCollapsed: s.sidebar_collapsed, checkUpdates: s.check_updates ?? null, updateNotified: s.update_notified ?? null });
+      const openMode = OPEN_MODES.find((m) => m === s.open_mode) ?? "ask";
+      set({ theme, sidebarCollapsed: s.sidebar_collapsed, checkUpdates: s.check_updates ?? null, updateNotified: s.update_notified ?? null, openMode });
       document.documentElement.classList.toggle("dark", theme === "dark");
     } catch {
       // defaults
@@ -203,10 +213,10 @@ export const useUiStore = create<UiStore>((set, get) => ({
   },
 
   saveSettings: async () => {
-    const { theme, sidebarCollapsed, checkUpdates, updateNotified } = get();
+    const { theme, sidebarCollapsed, checkUpdates, updateNotified, openMode } = get();
     try {
       await invoke("save_settings", {
-        settings: { theme, sidebar_collapsed: sidebarCollapsed, check_updates: checkUpdates ?? null, update_notified: updateNotified },
+        settings: { theme, sidebar_collapsed: sidebarCollapsed, check_updates: checkUpdates ?? null, update_notified: updateNotified, open_mode: openMode },
       });
     } catch {
       // ignore persistence errors

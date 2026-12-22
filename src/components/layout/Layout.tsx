@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import Notifications from "./Notifications";
+import OpenFromExplorer from "./OpenFromExplorer";
 import DropOverlay, { isScanPath } from "./DropOverlay";
 import { FailureCard, OpeningCard, OpeningToast } from "./LoadStatus";
 import VulnDetail from "../../panels/VulnDetail";
@@ -79,6 +80,7 @@ export default function Layout() {
       </div>
 
       {dragging && <DropOverlay paths={dragging} openCount={fileCount} />}
+      <OpenFromExplorer />
     </div>
   );
 }// Layout

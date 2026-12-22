@@ -1,9 +1,12 @@
 import { lazy, useEffect } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import { useUiStore } from "./stores/uiStore";
 import { useScanStore } from "./stores/scanStore";
 import { useProjectStore } from "./stores/projectStore";
 import { useUpdateStore } from "./stores/updateStore";
+import { useExplorerStore } from "./stores/explorerStore";
 import Layout from "./components/layout/Layout";
 import RouteError from "./components/common/RouteError";
 
@@ -16,6 +19,7 @@ const Compare = lazy(() => import("./pages/Compare"));
 const Trends = lazy(() => import("./pages/Trends"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Export = lazy(() => import("./pages/Export"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 const router = createBrowserRouter([
   {
@@ -35,6 +39,7 @@ const router = createBrowserRouter([
           { path: "trends", element: <Trends /> },
           { path: "projects", element: <Projects /> },
           { path: "export", element: <Export /> },
+          { path: "settings", element: <Settings /> },
           { path: "*", element: <Navigate to="/" replace /> },
         ],
       },
@@ -56,6 +61,14 @@ export default function App() {
     loadRecentFiles();
     loadProjects();
   }, [loadSettings, loadRecentFiles, loadProjects]);
+
+  // .nessus files opened from Explorer
+  useEffect(() => {
+    const receive = (paths: string[]) => paths.length > 0 && useExplorerStore.getState().receive(paths);
+    invoke<string[]>("startup_files").then(receive).catch(() => {});
+    const stop = listen<string[]>("open-from-explorer", (e) => receive(e.payload));
+    return () => { stop.then((unlisten) => unlisten()); };
+  }, []);
 
   return <RouterProvider router={router} />;
 }// App

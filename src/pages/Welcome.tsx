@@ -151,7 +151,7 @@ function UpdateQuestion() {
       <div className="flex-[1_1_380px] min-w-0">
         <h2 className="text-heading font-semibold text-ink-900 dark:text-ink-50">Check for new versions on startup?</h2>
         <p className="mt-0.5 text-small text-ink-700 dark:text-ink-200">
-          The app checks GitHub for newer releases. Scans and files are never sent. You can change this later in About, at the bottom of the sidebar.
+          The app checks GitHub for newer releases. Scans and files are never sent. You can change this later in Settings, at the bottom of the sidebar.
         </p>
       </div>
       <div className="flex gap-2">

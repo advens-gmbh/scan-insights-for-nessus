@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tells Linux desktops that .nessus files are Nessus scans.
+     The .deb and .rpm install it to /usr/share/mime/packages (tauri.conf.json, bundle.linux). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-nessus">
+    <comment>Nessus scan file</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.nessus"/>
+    <root-XML namespaceURI="" localName="NessusClientData_v2"/>
+  </mime-type>
+</mime-info>

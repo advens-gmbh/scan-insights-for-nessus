@@ -156,6 +156,9 @@ pub struct AppSettings {
     // the newest version the startup note was already shown for
     #[serde(default)]
     pub update_notified: Option<String>,
+    // what a file opened from Explorer does while files are open (ask, add, replace or new_window)
+    #[serde(default)]
+    pub open_mode: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

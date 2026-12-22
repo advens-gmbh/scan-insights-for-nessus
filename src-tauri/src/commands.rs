@@ -375,6 +375,6 @@ mod timing {
     #[test]
     fn settings_from_1_0_0_still_load() {
         let s: crate::models::AppSettings = serde_json::from_str(r#"{"theme":"light","sidebar_collapsed":true}"#).unwrap();
-        assert_eq!((s.theme.as_str(), s.sidebar_collapsed, s.check_updates, s.update_notified), ("light", true, None, None));
+        assert_eq!((s.theme.as_str(), s.sidebar_collapsed, s.check_updates, s.update_notified, s.open_mode), ("light", true, None, None, None));
     }
 }

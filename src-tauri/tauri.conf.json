@@ -40,6 +40,23 @@
       "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
     },
     "targets": "all",
+    "fileAssociations": [
+      {
+        "ext": ["nessus"],
+        "name": "Nessus scan file",
+        "description": "Nessus scan file",
+        "mimeType": "application/x-nessus",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "files": { "/usr/share/mime/packages/scan-insights-for-nessus.xml": "linux/scan-insights-for-nessus.xml" }
+      },
+      "rpm": {
+        "files": { "/usr/share/mime/packages/scan-insights-for-nessus.xml": "linux/scan-insights-for-nessus.xml" }
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

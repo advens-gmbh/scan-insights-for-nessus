@@ -12,13 +12,16 @@ For a detailed list of changes, see the [Changelog](./Changelog.md).
 
 Download the file for your system from the [Releases](../../releases) page.
 
-| System | File | Notes |
-|---|---|---|
-| Windows | `-setup.exe` or `.msi` | NSIS or MSI installer |
-| Windows | `_portable.exe` | Runs without installing |
-| Ubuntu, Debian | `.deb` | Installs its dependencies automatically |
-| Fedora | `.rpm` | Installs its dependencies automatically |
-| Other Linux | `.AppImage` | Runs without installing, after `chmod +x` |
+| System         | File            | Notes                                                                            |
+|----------------|-----------------|----------------------------------------------------------------------------------|
+| Windows        | `-setup.exe`    | NSIS installer. Installs the app for the current user (no admin rights required) |
+| Windows        | `.msi`          | MSI installer. Installs the app for all users (admin rights required)            |
+| Windows        | `_portable.exe` | Runs without installing                                                          |
+| Ubuntu, Debian | `.deb`          | Installs its dependencies automatically                                          |
+| Fedora         | `.rpm`          | Installs its dependencies automatically                                          |
+| Other Linux    | `.AppImage`     | Runs without installing, after `chmod +x`                                        |
+
+The installers (`-setup.exe`, `.msi`, `.deb` and `.rpm`) register the app with the `.nessus` file extension. After installing, a double-click on a scan file opens it in the app. The portable exe and the AppImage aren't installed and don't register the file type. With the portable exe, pick it once under **Open with -> Choose another app** and tick **Always use this app**.
 
 **Windows:** the app needs the WebView2 Runtime, which is pre-installed on Windows 10 21H2+ and Windows 11.
 

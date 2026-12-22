@@ -30,7 +30,10 @@ export interface AppSettings {
   sidebar_collapsed: boolean;
   check_updates?: boolean | null;
   update_notified?: string | null;
+  open_mode?: string | null;
 }// AppSettings
+
+export type OpenMode = "ask" | "add" | "replace" | "new_window";
 
 export interface RecentFile {
   path: string;

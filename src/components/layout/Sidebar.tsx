@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ShieldAlert, Server, Layers, Network, GitCompare, TrendingUp, FolderOpen, Download, ChevronLeft, ChevronRight,} from "lucide-react";
+import { LayoutDashboard, ShieldAlert, Server, Layers, Network, GitCompare, TrendingUp, FolderOpen, Download, Settings, ChevronLeft, ChevronRight,} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useUiStore } from "../../stores/uiStore";
 import { useScanStore } from "../../stores/scanStore";
@@ -81,6 +81,17 @@ export default function Sidebar() {
           </div>
         ))}
       </nav>
+
+      <div className="px-2 pb-1.5 shrink-0">
+        <NavLink
+          to="/settings"
+          className={({ isActive }) => `${isActive ? "nav-item-active" : "nav-item"}${sidebarCollapsed ? " justify-center px-0" : ""}`}
+          title={sidebarCollapsed ? "Settings" : undefined}
+        >
+          <Settings className="w-4.5 h-4.5 shrink-0" size={18} />
+          {!sidebarCollapsed && <span className="truncate">Settings</span>}
+        </NavLink>
+      </div>
 
       <About collapsed={sidebarCollapsed} />
 
