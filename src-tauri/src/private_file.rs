@@ -17,6 +17,19 @@ pub fn write(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<(
     create(path)?.write_all(contents.as_ref())
 }// write
 
+pub fn replace(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<()> {
+    let path = path.as_ref();
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = Path::new(&tmp);
+    let _ = std::fs::remove_file(tmp); // left over from a crash
+    let mut file = create(tmp)?;
+    file.write_all(contents.as_ref())?;
+    file.sync_all()?;
+    drop(file);
+    std::fs::rename(tmp, path)
+}// replace
+
 pub fn create_dir_all(dir: impl AsRef<Path>) -> io::Result<()> {
     let mut builder = DirBuilder::new();
     builder.recursive(true);
@@ -76,6 +89,33 @@ mod tests {
         write(&path, "short").unwrap();
 
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "short");
+    }
+
+    #[test]
+    fn replace_swaps_in_the_whole_new_contents() {
+        let temp = TempDir::new();
+        let path = temp.path().join("projects.json");
+        std::fs::write(temp.path().join("projects.json.tmp"), "half written").unwrap();
+
+        replace(&path, "a longer first version").unwrap();
+        replace(&path, "short").unwrap();
+
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "short");
+        assert!(!temp.path().join("projects.json.tmp").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn replace_takes_looser_permissions_away() {
+        use std::os::unix::fs::PermissionsExt;
+        let temp = TempDir::new();
+        let path = temp.path().join("projects.json");
+        std::fs::write(&path, "old").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+
+        replace(&path, "new").unwrap();
+
+        assert_eq!(mode(&path), 0o600);
     }
 
     #[test]

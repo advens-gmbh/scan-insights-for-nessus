@@ -140,7 +140,7 @@ fn app_data_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
 fn save_json<T: Serialize>(dir: &Path, name: &str, value: &T) -> Result<(), String> {
     private_file::create_dir_all(dir).map_err(|e| e.to_string())?;
     let json = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
-    private_file::write(dir.join(name), json).map_err(|e| e.to_string())
+    private_file::replace(dir.join(name), json).map_err(|e| e.to_string())
 }// save_json
 
 // what was saved under `name`, or the empty default before anything was
