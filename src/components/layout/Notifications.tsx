@@ -14,7 +14,7 @@ export default function Notifications() {
         const styles = {
           error:   "bg-bad-50    dark:bg-bad-950/90   border-bad-200   dark:border-bad-800   text-bad-700   dark:text-bad-300",
           warning: "bg-warn-50  dark:bg-warn-950/90 border-warn-200 dark:border-warn-800 text-warn-700 dark:text-warn-300",
-          info:    "bg-white     dark:bg-ink-800    border-ink-200 dark:border-ink-700 text-ink-700 dark:text-ink-200",
+          info:    "bg-accent-50 dark:bg-accent-950 border-accent-200 dark:border-accent-800 text-accent-900 dark:text-accent-100",
         }[n.type];
         const Icon = { error: AlertCircle, warning: AlertTriangle, info: Info }[n.type];
         return (
@@ -22,7 +22,7 @@ export default function Notifications() {
             key={n.id}
             className={`pointer-events-auto w-full flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-body ${styles}`}
           >
-            <Icon size={16} className="shrink-0 mt-0.5 opacity-80" />
+            <Icon size={16} className={`shrink-0 mt-0.5 ${n.type === "info" ? "text-accent-600 dark:text-accent-400" : "opacity-80"}`} />
             <div className="flex-1 min-w-0">
               {n.title && <span className="block font-semibold text-ink-900 dark:text-ink-50">{n.title}</span>}
               <span className="block leading-snug [overflow-wrap:anywhere]">{n.message}</span>

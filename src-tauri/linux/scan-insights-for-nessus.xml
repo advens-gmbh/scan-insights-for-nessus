@@ -4,6 +4,7 @@
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-nessus">
     <comment>Nessus scan file</comment>
+    <icon name="scan-insights-for-nessus"/>
     <sub-class-of type="application/xml"/>
     <glob pattern="*.nessus"/>
     <root-XML namespaceURI="" localName="NessusClientData_v2"/>
