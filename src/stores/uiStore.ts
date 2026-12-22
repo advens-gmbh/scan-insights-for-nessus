@@ -93,6 +93,10 @@ interface UiStore {
   // Sidebar
   toggleSidebar: () => void;
   setSidebarCollapsed: (v: boolean) => void;
+  checkUpdates: boolean | null | undefined;
+  setCheckUpdates: (v: boolean) => void;
+  updateNotified: string | null;
+  setUpdateNotified: (version: string) => void;
   // Persistence
   loadSettings: () => Promise<void>;
   saveSettings: () => Promise<void>;
@@ -170,23 +174,35 @@ export const useUiStore = create<UiStore>((set, get) => ({
 
   setSidebarCollapsed: (v) => set({ sidebarCollapsed: v }),
 
+  checkUpdates: undefined,
+  setCheckUpdates: (v) => {
+    set({ checkUpdates: v });
+    get().saveSettings();
+  },
+  updateNotified: null,
+  setUpdateNotified: (version) => {
+    set({ updateNotified: version });
+    get().saveSettings();
+  },
+
   loadSettings: async () => {
     try {
       const s = await invoke<AppSettings>("load_settings");
       const theme = (s.theme === "light" ? "light" : "dark") as "light" | "dark";
-      set({ theme, sidebarCollapsed: s.sidebar_collapsed });
+      set({ theme, sidebarCollapsed: s.sidebar_collapsed, checkUpdates: s.check_updates ?? null, updateNotified: s.update_notified ?? null });
       document.documentElement.classList.toggle("dark", theme === "dark");
     } catch {
       // defaults
+      set({ checkUpdates: null });
       document.documentElement.classList.add("dark");
     }
   },
 
   saveSettings: async () => {
-    const { theme, sidebarCollapsed } = get();
+    const { theme, sidebarCollapsed, checkUpdates, updateNotified } = get();
     try {
       await invoke("save_settings", {
-        settings: { theme, sidebar_collapsed: sidebarCollapsed },
+        settings: { theme, sidebar_collapsed: sidebarCollapsed, check_updates: checkUpdates ?? null, update_notified: updateNotified },
       });
     } catch {
       // ignore persistence errors

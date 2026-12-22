@@ -150,6 +150,12 @@ pub struct Project {
 pub struct AppSettings {
     pub theme: String,
     pub sidebar_collapsed: bool,
+    // None until the question on the start screen is answered
+    #[serde(default)]
+    pub check_updates: Option<bool>,
+    // the newest version the startup note was already shown for
+    #[serde(default)]
+    pub update_notified: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

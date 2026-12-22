@@ -2,7 +2,7 @@
 
 Scan Insights for Nessus is a simple tool for displaying data from a Nessus scan file (`.nessus`). It is ideal after an internal (or external) Nessus scan was conducted to display the found vulnerabilities. It offers many filtering and search options, and makes copying the data easier than Nessus does.
 
-The application also focuses on privacy. Scan contents stay in memory and are never written to disk, unless you export them. The app only stores its settings, your projects, and your list of recently opened files in the app data folder (`%AppData%\com.scaninsights.nessus` on Windows, `~/.local/share/com.scaninsights.nessus` on Linux). Projects and recent files contain the full paths and names of your scan files. On Linux, new files the app creates (including exports) can only be read by your user. The app makes no network connections of its own (it only opens your browser when you click a reference or CVE link).
+The application also focuses on privacy. Scan contents stay in memory and are never written to disk, unless you export them. The app only stores its settings, your projects, and your list of recently opened files in the app data folder (`%AppData%\com.scaninsights.nessus` on Windows, `~/.local/share/com.scaninsights.nessus` on Linux). Projects and recent files contain the full paths and names of your scan files. On Linux, new files the app creates (including exports) can only be read by your user. The only connection the app makes on its own is the update check, and only if you enable it. It checks GitHub for the latest release and sends nothing about the scans. Apart from that, it only opens your browser when you click a reference or CVE link.
 
 The app is built with Tauri (Rust), React, TypeScript and Tailwind CSS.
 

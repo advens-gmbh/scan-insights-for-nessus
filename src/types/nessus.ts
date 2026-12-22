@@ -28,6 +28,8 @@ export interface Project {
 export interface AppSettings {
   theme: string;
   sidebar_collapsed: boolean;
+  check_updates?: boolean | null;
+  update_notified?: string | null;
 }// AppSettings
 
 export interface RecentFile {

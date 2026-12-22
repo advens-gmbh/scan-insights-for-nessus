@@ -371,4 +371,10 @@ mod timing {
         let json = serde_json::to_string(view.services()).unwrap();
         println!("services json {} KB", json.len() / 1000);
     }
+
+    #[test]
+    fn settings_from_1_0_0_still_load() {
+        let s: crate::models::AppSettings = serde_json::from_str(r#"{"theme":"light","sidebar_collapsed":true}"#).unwrap();
+        assert_eq!((s.theme.as_str(), s.sidebar_collapsed, s.check_updates, s.update_notified), ("light", true, None, None));
+    }
 }

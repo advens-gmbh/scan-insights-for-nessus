@@ -23,7 +23,21 @@ export default function Notifications() {
             className={`pointer-events-auto w-full flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-body ${styles}`}
           >
             <Icon size={16} className="shrink-0 mt-0.5 opacity-80" />
-            <span className="flex-1 min-w-0 leading-snug [overflow-wrap:anywhere]">{n.message}</span>
+            <div className="flex-1 min-w-0">
+              {n.title && <span className="block font-semibold text-ink-900 dark:text-ink-50">{n.title}</span>}
+              <span className="block leading-snug [overflow-wrap:anywhere]">{n.message}</span>
+              {n.action && (
+                <button
+                  onClick={() => {
+                    n.action?.run();
+                    remove(n.id);
+                  }}
+                  className="mt-1.5 font-semibold text-accent-700 dark:text-accent-400 hover:underline"
+                >
+                  {n.action.label}
+                </button>
+              )}
+            </div>
             <button
               onClick={() => remove(n.id)}
               className="shrink-0 opacity-50 hover:opacity-100 transition-opacity mt-0.5"

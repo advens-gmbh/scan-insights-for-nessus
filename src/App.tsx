@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
 import { useUiStore } from "./stores/uiStore";
 import { useScanStore } from "./stores/scanStore";
 import { useProjectStore } from "./stores/projectStore";
+import { useUpdateStore } from "./stores/updateStore";
 import Layout from "./components/layout/Layout";
 import RouteError from "./components/common/RouteError";
 
@@ -47,7 +48,11 @@ export default function App() {
   const loadProjects = useProjectStore((s) => s.load);
 
   useEffect(() => {
-    loadSettings();
+    loadSettings().then(() => {
+      if (useUiStore.getState().checkUpdates === true) {
+        useUpdateStore.getState().check(true);
+      }
+    });
     loadRecentFiles();
     loadProjects();
   }, [loadSettings, loadRecentFiles, loadProjects]);

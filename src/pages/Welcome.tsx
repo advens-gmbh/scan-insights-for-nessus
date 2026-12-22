@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { invoke } from "@tauri-apps/api/core";
-import { X } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
 import { useScanStore } from "../stores/scanStore";
 import { useProjectStore } from "../stores/projectStore";
+import { useUiStore } from "../stores/uiStore";
+import { useUpdateStore } from "../stores/updateStore";
 import type { Project, RecentFile } from "../types/nessus";
 import { folderOf, formatBytes, timeAgo } from "../utils/format";
 import FileExt from "../components/common/FileExt";
@@ -70,6 +72,8 @@ export default function Welcome() {
         )}
       </header>
 
+      <UpdateQuestion />
+
       <section className="flex flex-col gap-2.5">
         <div className="flex items-baseline gap-2">
           <h2 className="text-heading font-semibold text-ink-800 dark:text-ink-100">Recent files</h2>
@@ -132,6 +136,39 @@ export default function Welcome() {
     </div>
   );
 }// Welcome
+
+function UpdateQuestion() {
+  const checkUpdates = useUiStore((s) => s.checkUpdates);
+  const setCheckUpdates = useUiStore((s) => s.setCheckUpdates);
+  const check = useUpdateStore((s) => s.check);
+
+  if (checkUpdates !== null) {
+    return null;
+  }
+  return (
+    <section aria-label="Update check" className="flex flex-wrap items-center gap-4 px-[18px] py-4 rounded-xl bg-accent-50 dark:bg-accent-900/25 border border-accent-200 dark:border-accent-800">
+      <RefreshCw size={20} className="shrink-0 text-accent-700 dark:text-accent-400" />
+      <div className="flex-[1_1_380px] min-w-0">
+        <h2 className="text-heading font-semibold text-ink-900 dark:text-ink-50">Check for new versions on startup?</h2>
+        <p className="mt-0.5 text-small text-ink-700 dark:text-ink-200">
+          The app checks GitHub for newer releases. Scans and files are never sent. You can change this later in About, at the bottom of the sidebar.
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <button onClick={() => setCheckUpdates(false)} className="btn h-9 border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 font-semibold">No</button>
+        <button
+          onClick={() => {
+            setCheckUpdates(true);
+            check(true);
+          }}
+          className="btn-primary h-9 font-semibold"
+        >
+          Yes, check
+        </button>
+      </div>
+    </section>
+  );
+}// UpdateQuestion
 
 function RecentRow({ file, size, picked, onToggle, onOpen, onRemove }: {
   file: RecentFile;
