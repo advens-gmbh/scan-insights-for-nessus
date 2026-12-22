@@ -9,6 +9,8 @@ describe("spreadsheetCell", () => {
     ["@SUM(A1)", "'@SUM(A1)"],
     ["\t=1", "'=1"],
     ["  =1", "'=1"],
+    ["\n=1", "'=1"],
+    ["\r\n@SUM(A1)", "'@SUM(A1)"],
   ])("neutralizes %s", (input, expected) => {
     expect(spreadsheetCell(input)).toBe(expected);
   });

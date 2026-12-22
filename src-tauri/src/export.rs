@@ -157,10 +157,9 @@ fn write_csv_records<W: Write>(mut wtr: csv::Writer<W>, files: &[&NessusFile], r
     Ok(wtr.flush()?)
 }// write_csv_records
 
-// Scan data can be influenced by the scanned systems, and spreadsheet apps run a cell
-// starting with one of these characters as a formula. A leading ' makes it plain text.
+// add a leading ' to keep spreadsheet apps from running the cell as a formula
 fn csv_safe(value: &str) -> String {
-    if value.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+    if value.starts_with(['\t', '\r', '\n']) || value.trim_start().starts_with(['=', '+', '-', '@']) {
         format!("'{value}")
     } else {
         value.to_string()
@@ -778,7 +777,13 @@ line two &amp; more</description><solution>Upgrade</solution><risk_factor>Critic
             ("-1+1", "'-1+1"),
             ("@SUM(A1)", "'@SUM(A1)"),
             ("\t=1", "'\t=1"),
+            ("\n=1", "'\n=1"),
+            ("\r\n@SUM(A1)", "'\r\n@SUM(A1)"),
+            ("  =1", "'  =1"),
+            (" \u{a0}-1+1", "' \u{a0}-1+1"),
+            ("\nplain second line", "'\nplain second line"),
             ("Normal text = fine", "Normal text = fine"),
+            ("  indented text", "  indented text"),
             ("", ""),
         ] {
             assert_eq!(csv_safe(input), expected);
