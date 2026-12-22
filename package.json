@@ -1,7 +1,7 @@
 {
   "name": "scan-insights-for-nessus",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "test": "vitest run",
     "notices": "node scripts/third-party-notices.mjs",
     "icons": "node scripts/generate-icons.mjs",
+    "version": "node scripts/version-bump.mjs && git add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock",
     "tauri": "tauri"
   },
   "dependencies": {

@@ -2975,7 +2975,7 @@ dependencies = [
 
 [[package]]
 name = "scan-insights-for-nessus"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "csv",
