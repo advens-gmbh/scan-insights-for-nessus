@@ -263,9 +263,11 @@ function ResultLine({ result, onOpen, onShow, onRetry, onClose, busy }: {
       <span className={`${icon} text-critical-fg`}><AlertCircle size={14} /></span>
       <div className="flex-1 min-w-[12rem] text-body">
         <div className="font-bold text-ink-900 dark:text-ink-50">Couldn't save {name}</div>
-        <div className="text-ink-700 dark:text-ink-200">{explainExportError(result.reason)}</div>
+        <div className="text-ink-700 dark:text-ink-200">{explainExportError(result.reason, result.format)}</div>
       </div>
-      <button onClick={onRetry} disabled={busy} className="btn-secondary h-8 text-small disabled:opacity-50">{another ? "Choose another folder…" : "Try again"}</button>
+      <button onClick={onRetry} disabled={busy} className="btn-secondary h-8 text-small disabled:opacity-50">
+        {result.reason === "wrong_type" ? "Choose another name…" : another ? "Choose another folder…" : "Try again"}
+      </button>
       <button onClick={() => setDetails(!details)} className="btn-ghost h-8 text-small">{details ? "Hide details" : "Details"}</button>
       {close}
       {details && (

@@ -52,6 +52,7 @@ fn io_reason(e: &io::Error) -> &'static str {
 }// io_reason
 
 pub fn export(all_files: &[Arc<NessusFile>], req: &ExportRequest) -> Result<(), ExportError> {
+    check_extension(req)?;
     let files: Vec<&NessusFile> = all_files
         .iter()
         .filter(|f| req.file_ids.contains(&f.id))
@@ -68,6 +69,20 @@ pub fn export(all_files: &[Arc<NessusFile>], req: &ExportRequest) -> Result<(), 
         ExportFormat::Nessus => write_nessus(&files, req),
     }
 }// export
+
+fn check_extension(req: &ExportRequest) -> Result<(), ExportError> {
+    let wanted = match req.format {
+        ExportFormat::Csv => "csv",
+        ExportFormat::Xlsx => "xlsx",
+        ExportFormat::Nessus => "nessus",
+    };
+    let ext = std::path::Path::new(&req.output_path).extension().and_then(|e| e.to_str());
+    if ext.is_some_and(|e| e.eq_ignore_ascii_case(wanted)) {
+        Ok(())
+    } else {
+        Err(ExportError { reason: "wrong_type", detail: format!("The file name must end in .{wanted}") })
+    }
+}// check_extension
 
 const COLUMNS: [&str; 22] = [
     "Source File",
@@ -601,6 +616,30 @@ mod tests {
 
         assert_eq!(err.reason, "no_folder");
         assert!(!err.detail.is_empty());
+    }
+
+    #[test]
+    fn only_files_of_the_chosen_format_are_written() {
+        let temp = TempDir::new();
+        let mut req = request(&[2]);
+        for (format, name, ok) in [
+            (ExportFormat::Csv, "out.csv", true),
+            (ExportFormat::Csv, "OUT.CSV", true),
+            (ExportFormat::Xlsx, "out.xlsx", true),
+            (ExportFormat::Nessus, "out.nessus", true),
+            (ExportFormat::Csv, "out.xlsx", false),
+            (ExportFormat::Csv, "run.bat", false),
+            (ExportFormat::Xlsx, "out", false),
+            (ExportFormat::Nessus, "out.nessus.exe", false),
+            (ExportFormat::Csv, ".csv", false),
+        ] {
+            req.format = format;
+            req.output_path = temp.path().join(name).to_str().unwrap().to_string();
+            // no files are loaded: a name that passes fails later, on the empty file list
+            let err = export(&[], &req).unwrap_err();
+            assert_eq!(err.reason == "wrong_type", !ok, "{name}");
+            assert!(!temp.path().join(name).exists(), "{name}");
+        }
     }
 
     #[test]

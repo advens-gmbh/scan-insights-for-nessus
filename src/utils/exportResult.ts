@@ -12,12 +12,15 @@ const EXPLAINED: Record<string, string> = {
   disk_full: "The disk is full. Free some space and try again.",
 };
 
-export function explainExportError(reason: string): string {
+export function explainExportError(reason: string, format: ExportFormat): string {
+  if (reason === "wrong_type") {
+    return `The file name has to end in .${format}.`;
+  }
   return EXPLAINED[reason] ?? "Something went wrong while saving.";
 }// explainExportError
 
 // the same file can't help here, so the button asks for another place
-export const needsAnotherPlace = (reason: string) => reason === "denied" || reason === "no_folder";
+export const needsAnotherPlace = (reason: string) => reason === "denied" || reason === "no_folder" || reason === "wrong_type";
 
 // what export_data rejects with. ({ reason, detail }, or a plain message)
 export function exportErrorOf(e: unknown): { reason: string; detail: string } {
